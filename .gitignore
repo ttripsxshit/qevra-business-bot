@@ -1,16 +1,15 @@
-```gitignore
-# Virtual Environment
+# Virtual environments
 venv/
 .venv/
 
-# Environment
+# Environment variables
 .env
 
 # Python cache
 __pycache__/
 *.py[cod]
 
-# VS Code
+# Editors
 .vscode/
 
 # OS
@@ -20,6 +19,5 @@ Thumbs.db
 # Logs
 *.log
 
-# SQLite
+# SQLite databases
 *.db
-```
