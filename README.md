@@ -1,64 +1,65 @@
 # QEVRA Business Bot
 
-Commercial Telegram bot for business automation built with **Python** and **Aiogram 3**.
-
----
-
-## Overview
-
-QEVRA Business Bot is a production-ready Telegram bot template designed for service businesses.
-It includes customer interaction, request processing, calculators and conversational workflows.
+Telegram bot template for business communication and project requests, built with **Python** and **Aiogram 3**.
 
 ---
 
 ## Features
 
-* Telegram Business Bot
-* Service Calculator
-* Project Request Form
-* Client Chat
-* FSM-based Dialogs
-* JSON Storage
-* Modular Architecture
+- Service information and navigation
+- Service cost calculator
+- Project request form with FSM
+- FAQ responses
+- Text-based quick answers
+- Modular handlers and keyboards
 
 ---
 
 ## Tech Stack
 
-* Python 3
-* Aiogram 3
-* FSM
-* python-dotenv
+- Python 3
+- Aiogram 3
+- FSM
+- python-dotenv
 
 ---
 
 ## Project Structure
 
 ```text
-config/
-handlers/
-keyboards/
-states/
-utils/
-data/
+.
+├── config/
+│   └── config.py
+├── data/
+│   └── requests.json
+├── handlers/
+├── keyboards/
+├── states/
+├── utils/
+├── .env.example
+├── .gitignore
+├── main.py
+└── requirements.txt
 ```
 
 ---
 
-## Installation
+## Setup
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create `.env`
+Copy `.env.example` to `.env` and set your values:
 
 ```env
 BOT_TOKEN=your_bot_token
 ADMIN_ID=your_telegram_id
 ```
 
-Run
+Start the bot from the project root:
 
 ```bash
 python main.py
@@ -66,14 +67,4 @@ python main.py
 
 ---
 
-## Roadmap
-
-* SQLite / PostgreSQL
-* Admin Panel
-* Docker
-* CI/CD
-* AI Integration
-
----
-
-Developed by **QEVRA**
+Developed by **QEVRA**.
