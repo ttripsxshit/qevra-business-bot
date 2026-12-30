@@ -1,9 +1,9 @@
-from aiogram import Router, F
-from aiogram.types import Message
+from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
+from aiogram.types import CallbackQuery, Message
 
 from config.config import ADMIN_ID
-from keyboards.reply import main_menu, cancel_keyboard
+from keyboards.reply import cancel_keyboard, main_menu
 from states.application_state import ApplicationState
 
 router = Router()
@@ -11,36 +11,38 @@ router = Router()
 CANCEL_TEXT = "❌ Отменить заявку"
 
 
-@router.message(F.text == "📩 Обсудить проект")
-async def start_application(message: Message, state: FSMContext):
+async def begin_application(target, state: FSMContext):
     await state.clear()
     await state.set_state(ApplicationState.name)
-
-    await message.answer(
+    await target.answer(
         "👋 Отлично!\n\n"
         "Я задам несколько вопросов, чтобы понять задачу и оценить проект.",
         reply_markup=cancel_keyboard,
     )
+    await target.answer("Как тебя зовут?")
 
-    await message.answer("Как тебя зовут?")
+
+@router.message(F.text == "📩 Обсудить проект")
+async def start_application(message: Message, state: FSMContext):
+    await begin_application(message, state)
+
+
+@router.callback_query(F.data == "start_application")
+async def start_application_callback(callback: CallbackQuery, state: FSMContext):
+    await begin_application(callback.message, state)
+    await callback.answer()
 
 
 @router.message(F.text == CANCEL_TEXT)
 async def cancel_application(message: Message, state: FSMContext):
     await state.clear()
-
-    await message.answer(
-        "✅ Заявка отменена.",
-        reply_markup=main_menu,
-    )
+    await message.answer("✅ Заявка отменена.", reply_markup=main_menu)
 
 
-@router.message(ApplicationState.name)
+@router.message(ApplicationState.name, F.text)
 async def get_name(message: Message, state: FSMContext):
-    await state.update_data(name=message.text)
-
+    await state.update_data(name=message.text.strip())
     await state.set_state(ApplicationState.niche)
-
     await message.answer(
         "💼 Чем ты занимаешься?\n\n"
         "Например:\n"
@@ -51,44 +53,33 @@ async def get_name(message: Message, state: FSMContext):
     )
 
 
-@router.message(ApplicationState.niche)
+@router.message(ApplicationState.niche, F.text)
 async def get_niche(message: Message, state: FSMContext):
-    await state.update_data(niche=message.text)
-
+    await state.update_data(niche=message.text.strip())
     await state.set_state(ApplicationState.project)
-
-    await message.answer(
-        "📄 Опиши кратко, какой проект нужен."
-    )
+    await message.answer("📄 Опиши кратко, какой проект нужен.")
 
 
-@router.message(ApplicationState.project)
+@router.message(ApplicationState.project, F.text)
 async def get_project(message: Message, state: FSMContext):
-    await state.update_data(project=message.text)
-
+    await state.update_data(project=message.text.strip())
     await state.set_state(ApplicationState.example)
-
     await message.answer(
         "📎 Есть примеры?\n\n"
         "Если нет — просто напиши «нет»."
     )
 
 
-@router.message(ApplicationState.example)
+@router.message(ApplicationState.example, F.text)
 async def get_example(message: Message, state: FSMContext):
-    await state.update_data(example=message.text)
-
+    await state.update_data(example=message.text.strip())
     await state.set_state(ApplicationState.deadline)
-
-    await message.answer(
-        "⏳ Когда нужен проект?"
-    )
+    await message.answer("⏳ Когда нужен проект?")
 
 
-@router.message(ApplicationState.deadline)
+@router.message(ApplicationState.deadline, F.text)
 async def get_deadline(message: Message, state: FSMContext):
-    await state.update_data(deadline=message.text)
-
+    await state.update_data(deadline=message.text.strip())
     await state.set_state(ApplicationState.contact)
 
     username = (
@@ -109,11 +100,10 @@ async def get_deadline(message: Message, state: FSMContext):
         )
 
 
-@router.message(ApplicationState.contact)
+@router.message(ApplicationState.contact, F.text)
 async def finish_application(message: Message, state: FSMContext):
     data = await state.get_data()
-
-    contact = message.text
+    contact = message.text.strip()
 
     text = (
         "🔥 НОВАЯ ЗАЯВКА\n\n"
@@ -126,17 +116,11 @@ async def finish_application(message: Message, state: FSMContext):
         f"🆔 Telegram ID:\n{message.from_user.id}"
     )
 
-    await message.bot.send_message(
-        chat_id=ADMIN_ID,
-        text=text,
-    )
-
+    await message.bot.send_message(chat_id=ADMIN_ID, text=text)
     await message.answer(
         "🚀 Спасибо!\n\n"
         "Заявка отправлена.\n"
         "Я свяжусь с тобой в ближайшее время.",
         reply_markup=main_menu,
     )
-
     await state.clear()
-    
