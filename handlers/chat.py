@@ -1,10 +1,10 @@
-from aiogram import Router
+from aiogram import F, Router
 from aiogram.types import Message
 
 router = Router()
 
 
-@router.message()
+@router.message(F.text)
 async def smart_answers(message: Message):
     text = message.text.lower()
 
